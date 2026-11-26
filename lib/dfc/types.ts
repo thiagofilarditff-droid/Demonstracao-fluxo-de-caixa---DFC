@@ -16,3 +16,6 @@ export type Meta = {
   periodRaw: string;
   issued: string;
 };
+
+export type RawRow = { label: string; level: number; cur: number; prev: number };
+export type Parsed = { meta: Meta; rows: RawRow[] };
