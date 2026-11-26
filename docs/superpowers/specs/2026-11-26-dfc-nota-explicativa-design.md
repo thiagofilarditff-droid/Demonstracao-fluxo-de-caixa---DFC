@@ -53,7 +53,7 @@ Escolha do usuário: **A**. C pode ser evolução futura.
 
 ## 5. Entrada: leitura do Excel (observado no arquivo real)
 
-Arquivo exemplo: `BGU-DFC-Mes06-Orgao52111-OrgSup-2026.xls` — planilha `RelatorioDemonstracoesVariacoes` (a `Planilha1` é cópia sem cabeçalho e é ignorada; usar a primeira planilha).
+Arquivos de referência: `BGU-DFC-Mes09-Orgao52111-OrgSup-2026.xls` (**set/2026 — é o que corresponde às imagens do modelo**; planilha única, 107 linhas) e `…Mes06…` (jun/2026; tem uma 2ª planilha `Planilha1`, cópia sem cabeçalho, ignorada). Usar sempre a planilha `RelatorioDemonstracoesVariacoes` (ou, na falta dela, a primeira). Os dois arquivos têm as linhas deslocadas em 1 — confirma a leitura por rótulo.
 
 - Metadados em linhas rotuladas (col. B = rótulo, col. F = valor): `TITULO`, `SUBTITULO` (órgão), `ORGÃO SUPERIOR`, `EXERCÍCIO` (2026), `PERÍODO` (`JUN (FECHADO)`), `EMISSÃO`, `VALORES EM MILHARES DE REAL`.
 - Linha de cabeçalho com os anos (cols. H = ano atual, I = ano anterior).
@@ -100,7 +100,7 @@ Compara **cada total da DFC diagramada** (recalculado somando as linhas exibidas
 - Geração líquida (IV) = I + II + III.
 - Caixa inicial + geração líquida = caixa final.
 
-Tabela: item · Excel · Diagramada · Diferença · Status (OK/Divergente). Tolerância 0,01 (milhar) sobre os valores originais; diferenças de ±1 que existam só por causa do arredondamento de tela são mostradas como informação, não como erro. A aba mostra um selo (OK ou nº de divergências). A exportação continua permitida com divergência (aviso visível).
+Tabela: item · Excel · Diagramada · Diferença · Status (OK/Divergente). Tolerância de 0,02 (milhar) sobre os valores originais — o próprio arquivo de set/2026 traz somas que diferem 0,01 do total (ex.: ingressos operacionais 64.891.798,22 somado × 64.891.798,23 declarado), e isso deve sair como OK, não como erro; diferenças de ±1 que existam só por causa do arredondamento de tela são mostradas como informação, não como erro. A aba mostra um selo (OK ou nº de divergências). A exportação continua permitida com divergência (aviso visível).
 
 ## 9. Exportação Word (.docx)
 
@@ -118,7 +118,7 @@ Tabela: item · Excel · Diagramada · Diferença · Status (OK/Divergente). Tol
 ## 11. Verificação
 
 - Testes unitários de leitura (arquivo real), arredondamento, AH/AH%, formatação por extenso e conferência.
-- **Fixture do modelo**: os valores de set/2026 transcritos das imagens devem reproduzir as tabelas e os parágrafos do modelo (as frases cobertas pelas regras).
+- **Fixture do modelo**: o Excel de set/2026 deve reproduzir a demonstração e a Tabela 34 do modelo **exatamente** (mesmos números) e os parágrafos 20.1–20.4 nas frases cobertas pelas regras. O Excel de jun/2026 serve ao teste de ponta a ponta.
 - Gerar o `.docx`, converter para PDF/PNG no ambiente e comparar visualmente com as imagens do modelo.
 - Teste com o Excel real de junho/2026 de ponta a ponta.
 
