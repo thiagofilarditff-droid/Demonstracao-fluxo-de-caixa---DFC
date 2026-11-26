@@ -1,0 +1,1 @@
+export default function Page(){return <><header><div className="brand"><span className="unit-name"><strong>SUCONT-2</strong><span>Divisão de Análise e Procedimentos Contábeis</span></span></div><span className="pill">DFC · NOTA EXPLICATIVA</span></header><main><p>Carregue o Excel da DFC para começar.</p></main></>}
