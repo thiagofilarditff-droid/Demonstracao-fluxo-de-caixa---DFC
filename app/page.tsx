@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ArrowRight, FileSpreadsheet } from 'lucide-react';
+import { ArrowRight, Download, FileSpreadsheet } from 'lucide-react';
 import Sidebar from '../components/dfc/Sidebar';
 import StatementView from '../components/dfc/StatementView';
 import NoteView from '../components/dfc/NoteView';
@@ -52,6 +52,24 @@ export default function Page() {
     }
   }
 
+  async function download(parts: 'all' | 'dfc' | 'note') {
+    if (!model || !draft) return;
+    setError('');
+    try {
+      const { buildDocxBlob } = await import('../lib/dfc/docx');
+      const blob = await buildDocxBlob({ parts, meta: model.parsed.meta, statement: model.statement, ne: settings.noteNo, note: draft, texts });
+      const name = { all: 'DFC_e_Nota', dfc: 'DFC', note: 'Nota_Explicativa' }[parts];
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${name}_${model.parsed.meta.year}_${String(model.parsed.meta.month).padStart(2, '0')}.docx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError('Não foi possível gerar o arquivo Word.');
+    }
+  }
+
   function clear() { setModel(null); setFileName(''); setError(''); setOverrides({}); }
 
   const tabs = useMemo(() => [['dfc', 'Demonstração'], ['note', 'Prévia da nota'], ['check', 'Conferência']] as const, []);
@@ -69,7 +87,11 @@ export default function Page() {
           <article>
             <div className="toolbar">
               <div className="tabs">{tabs.map(([k, label]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{label}{k === 'check' && model && <span className={`badge ${failures ? 'bad' : 'ok'}`}>{failures ? failures : 'OK'}</span>}</button>)}</div>
-              <div className="actions" />
+              <div className="actions">
+                <button disabled={!model} onClick={() => download('dfc')}>Só demonstração</button>
+                <button disabled={!model} onClick={() => download('note')}>Só nota</button>
+                <button className="primary" disabled={!model} onClick={() => download('all')}><Download size={16} /> Baixar Word</button>
+              </div>
             </div>
             {error && <div className="error" role="alert">{error}</div>}
             {!model ? (
