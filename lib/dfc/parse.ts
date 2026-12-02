@@ -9,6 +9,16 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const SHEET = 'RelatorioDemonstracoesVariacoes';
 const NOT_DFC = 'Não consegui ler este arquivo como planilha do Tesouro (.xls/.xlsx).';
 
+// Aceita "SET (FECHADO)", "3º TRIMESTRE (FECHADO)" (trimestre = último mês do trimestre) e "1º SEMESTRE".
+export function monthFromPeriod(periodo: string): number {
+  const n = normalize(periodo);
+  const q = n.match(/(\d)\s*[º°o]?\s*trimestre/);
+  if (q && +q[1] >= 1 && +q[1] <= 4) return +q[1] * 3;
+  const sem = n.match(/(\d)\s*[º°o]?\s*semestre/);
+  if (sem && +sem[1] >= 1 && +sem[1] <= 2) return +sem[1] * 6;
+  return MESES.indexOf(n.slice(0, 3)) + 1;
+}
+
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 
 function toNumber(v: unknown, where: string): number {
@@ -50,7 +60,7 @@ export function parseDfc(data: Uint8Array): Parsed {
   if (!meta['periodo']) throw new DfcError('Não encontrei o PERÍODO no cabeçalho do arquivo.');
   if (!meta['exercicio']) throw new DfcError('Não encontrei o EXERCÍCIO no cabeçalho do arquivo.');
 
-  const month = MESES.indexOf(normalize(meta['periodo']).slice(0, 3)) + 1;
+  const month = monthFromPeriod(meta['periodo']);
   if (month < 1) throw new DfcError(`Não reconheci o mês em PERÍODO ("${meta['periodo']}").`);
   const year = Number(meta['exercicio']);
   if (!Number.isInteger(year)) throw new DfcError(`EXERCÍCIO inválido ("${meta['exercicio']}").`);

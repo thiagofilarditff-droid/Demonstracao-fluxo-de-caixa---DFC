@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import * as XLSX from 'xlsx';
-import { parseDfc, normalize } from '../lib/dfc/parse';
+import { parseDfc, normalize, monthFromPeriod } from '../lib/dfc/parse';
 import { DfcError } from '../lib/dfc/types';
 
 const load = (n: string) => new Uint8Array(readFileSync(`tests/fixtures/${n}`));
@@ -63,3 +63,14 @@ describe('parseDfc — erros', () => {
 });
 
 test('normalize remove acento, caixa e espaços', () => expect(normalize('  GERAÇÃO   Líquida ')).toBe('geracao liquida'));
+
+describe('monthFromPeriod', () => {
+  test('mês abreviado', () => expect(monthFromPeriod('SET (FECHADO)')).toBe(9));
+  test('trimestre vira o último mês', () => {
+    expect(monthFromPeriod('3º TRIMESTRE (FECHADO)')).toBe(9);
+    expect(monthFromPeriod('1º TRIMESTRE')).toBe(3);
+    expect(monthFromPeriod('4º Trimestre (fechado)')).toBe(12);
+  });
+  test('semestre', () => expect(monthFromPeriod('1º SEMESTRE')).toBe(6));
+  test('desconhecido', () => expect(monthFromPeriod('XYZ')).toBe(0));
+});
